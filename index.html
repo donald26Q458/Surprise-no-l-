@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Une petite surprise 🎄</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #101014;
+  color: #f5f5f5;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.card {
+  width: 100%;
+  max-width: 430px;
+  background: #1b1b23;
+  border: 1px solid #34343e;
+  border-radius: 22px;
+  padding: 28px 22px;
+  text-align: center;
+  box-shadow: 0 15px 45px #0008;
+}
+
+h1 { font-size: 25px; }
+p { line-height: 1.7; color: #d4d4dc; }
+
+input {
+  width: 100%;
+  padding: 15px;
+  border-radius: 12px;
+  border: 1px solid #555565;
+  background: #292933;
+  color: white;
+  font-size: 17px;
+  text-align: center;
+  margin-top: 15px;
+  outline: none;
+}
+
+button {
+  width: 100%;
+  display: block;
+  margin-top: 12px;
+  padding: 15px;
+  border-radius: 12px;
+  border: 1px solid #454552;
+  background: #292933;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover {
+  background: #414153;
+}
+
+button:disabled {
+  opacity: 0.5;
+}
+
+.hidden { display: none !important; }
+
+#loading {
+  text-align: center;
+}
+
+.spinner {
+  width: 55px;
+  height: 55px;
+  border: 5px solid #444451;
+  border-top: 5px solid #c9a7ff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 25px auto;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+#feedback {
+  min-height: 25px;
+  color: #ffaaaa;
+  margin-top: 12px;
+}
+
+#message {
+  font-size: 18px;
+  line-height: 1.8;
+}
+
+.question-number {
+  color: #c9a7ff;
+  font-size: 14px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+  <section id="welcome">
+    <div style="font-size:45px">🎄</div>
+    <h1>Une petite surprise...</h1>
+    <p>Avant de découvrir ce qui t'attend, donne-moi ton prénom.</p>
+    <input id="name" type="text" placeholder="Ton prénom">
+    <p id="nameFeedback"></p>
+  </section>
+
+  <section id="christmas" class="hidden">
+    <div style="font-size:55px">🎁</div>
+    <h1>Joyeux Noël !</h1>
+    <p id="message">
+      Joyeux Noël en retard ! Passe une bonne journée et révise bien pour la SN, bon je sais que je ne t'apprends rien, c'est quand même toi, mais passe quand même une bonne journée 😂😂😂
+    </p>
+  </section>
+
+  <section id="loading" class="hidden">
+    <div style="font-size:35px">✨</div>
+    <div class="spinner"></div>
+    <p>Préparation de la suite...</p>
+  </section>
+
+  <section id="quiz" class="hidden">
+    <div class="question-number" id="number"></div>
+    <h1 id="question"></h1>
+    <div id="answers"></div>
+    <p id="feedback"></p>
+  </section>
+
+  <section id="finish" class="hidden">
+    <div style="font-size:55px">🌟</div>
+    <h1>Bravo !</h1>
+    <p>Tu es arrivée au bout de cette petite surprise. J'espère qu'elle t'a plu ! 😂</p>
+  </section>
+
+</div>
+
+<script>
+const sections = ["welcome", "christmas", "loading", "quiz", "finish"];
+
+function show(id) {
+  sections.forEach(s => document.getElementById(s).classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+}
+
+const nameInput = document.getElementById("name");
+let unlocked = false;
+
+nameInput.addEventListener("input", () => {
+  if (unlocked) return;
+
+  if (nameInput.value.trim().toLowerCase() === "serrena") {
+    unlocked = true;
+    show("christmas");
+
+    setTimeout(() => {
+      show("loading");
+      setTimeout(() => showQuestion(0), 2200);
+    }, 6500);
+  }
+});
+
+const questions = [
+  {
+    text: "D'après le théorème de Bernoulli, pour n un entier naturel très proche de zéro et x un réel, (1+x)ⁿ ≈ ?",
+    answers: ["1 + nx", "1 + x", "nx", "1 + n + x"],
+    correct: 0
+  },
+  {
+    text: "En lien avec l'approximation de Bernoulli de la question précédente, quelle condition doit-on imposer à x et à nx ?",
+    answers: [
+      "|x| ≪ 1",
+      "|nx| ≪ 1",
+      "n > 0",
+      "|nx| ≪ 1 et |x| ≪ 1"
+    ],
+    correct: 3
+  }
+];
+
+function showQuestion(index) {
+  if (index >= questions.length) {
+    show("finish");
+    return;
+  }
+
+  show("quiz");
+
+  const q = questions[index];
+  document.getElementById("number").textContent =
+    "Question " + (index + 1) + " / " + questions.length;
+
+  document.getElementById("question").textContent = q.text;
+
+  const answers = document.getElementById("answers");
+  const feedback = document.getElementById("feedback");
+
+  answers.innerHTML = "";
+  feedback.textContent = "";
+
+  q.answers.forEach((answer, i) => {
+    const button = document.createElement("button");
+    button.textContent = answer;
+
+    button.addEventListener("click", () => {
+      if (i === q.correct) {
+        feedback.style.color = "#8de0a5";
+        feedback.textContent = "Bonne réponse ! ✨";
+
+        answers.querySelectorAll("button").forEach(b => b.disabled = true);
+
+        setTimeout(() => {
+          show("loading");
+          setTimeout(() => showQuestion(index + 1), 2200);
+        }, 900);
+
+      } else {
+        feedback.style.color = "#ffaaaa";
+        feedback.textContent = "Pas tout à fait... Réessaie !";
+      }
+    });
+
+    answers.appendChild(button);
+  });
+}
+</script>
+
+</body>
+</html>
